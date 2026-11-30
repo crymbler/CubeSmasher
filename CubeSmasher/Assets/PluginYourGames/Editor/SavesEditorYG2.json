@@ -1,13 +1,13 @@
 {
-    "idSave": 2702,
-    "lastSaveTime": 1795522297,
+    "idSave": 2803,
+    "lastSaveTime": 1796028582,
     "bestScore": 0,
     "isAdsRemoved": false,
     "pendingOfflineReward": 0.0,
-    "level": 13,
-    "stageDetails": 129,
+    "level": 18,
+    "stageDetails": 39,
     "hasPendingLocalSave": true,
-    "lastGarageCarIndex": 3,
+    "lastGarageCarIndex": 7,
     "openedGarageCars": [
         0,
         1,
@@ -15,11 +15,12 @@
         3,
         4,
         5,
-        6
+        6,
+        7
     ],
     "garageOpenMigrated": true,
     "upgradeLevelMigrated": true,
-    "balance": 71085.92495547672,
+    "balance": 31152.84039976849,
     "clickPerSecond": 1.0,
     "tapPower": 1.0,
     "soundVolume": 1.0,
@@ -130,9 +131,9 @@
         },
         {
             "id": "HammerDamage_6",
-            "level": 6,
-            "price": 35184.36813354492,
-            "value": 144.0,
+            "level": 10,
+            "price": 1.7976931348623157e308,
+            "value": 240.0,
             "isLocked": false
         },
         {
@@ -165,9 +166,9 @@
         },
         {
             "id": "HammerRadius_7",
-            "level": 1,
-            "price": 15359.999656677246,
-            "value": 0.05999999865889549,
+            "level": 3,
+            "price": 25165.821075439453,
+            "value": 0.17999999225139619,
             "isLocked": false
         },
         {

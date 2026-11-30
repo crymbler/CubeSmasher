@@ -34,21 +34,32 @@ public class FractureSystem
         for (int i = 0; i < fragmentsCount; i++)
         {
             CarPart fragment = _getPartMethod(destroyedPart.SourcePrefab);
+            if (fragment == null) continue;
+
             fragment.transform.localScale = destroyedPart.transform.localScale * _config.SplitScaleMultiplier;
 
             Vector3 randomOffset = Random.insideUnitSphere * 0.2f;
             fragment.transform.position = destroyedPart.transform.position + randomOffset;
+
+            // Включаем ПОСЛЕ того, как задали позицию и масштаб.
+            // Раньше объект включался в пуле, где лежал на старом месте,
+            // и его протаскивало по столу.
+            fragment.gameObject.SetActive(true);
+
+            // ResetState() гасил скорость, пока объект был выключен — это не применяется.
+            // Гасим сейчас, уже у активного тела.
+            if (fragment.TryGetComponent(out Rigidbody rb))
+            {
+                rb.velocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+                rb.AddExplosionForce(_explosionForce, destroyedPart.transform.position, _explosionRadius);
+            }
 
             fragment.Setup(nextGeneration, newHp);
             fragment.OnDestroyed += onPartDestroyedCallback;
 
             // Сообщаем наружу, что появился новый осколок (нужно для гниения)
             onFragmentSpawned?.Invoke(fragment);
-
-            if (fragment.TryGetComponent(out Rigidbody rb))
-            {
-                rb.AddExplosionForce(_explosionForce, destroyedPart.transform.position, _explosionRadius);
-            }
         }
 
         return fragmentsCount; // Возвращаем количество созданных осколков

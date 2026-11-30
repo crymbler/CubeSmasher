@@ -185,6 +185,7 @@ public class PartLifecycleService
         float randomZ = UnityEngine.Random.Range(-_physics.SpawnRadius, _physics.SpawnRadius);
         part.transform.position = new Vector3(randomX, 10f, randomZ);
         part.transform.localScale = Vector3.one * _physics.InitialPartScale;
+        part.gameObject.SetActive(true);
 
         float hp = _fractureCalculator.CalculateHP(generation: 0, _stageModel.CurrentStage);
         part.Setup(generation: 0, maxHp: hp);

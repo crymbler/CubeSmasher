@@ -58,7 +58,7 @@ public class GarageService : IGarageService
         return GarageCarState.Locked;
     }
 
-    /// <summary>Открыть доступную машину. Выбранной для игры она не становится.</summary>
+    /// <summary>Открыть доступную машину и сразу выбрать её для игры.</summary>
     public bool Open(int index)
     {
         if (index < 0 || index >= _cars.Length) return false;
@@ -66,6 +66,7 @@ public class GarageService : IGarageService
 
         _opened.Add(index);
         SaveOpened();
+        TrySelect(index);
 
         CarOpened?.Invoke(index);
         return true;

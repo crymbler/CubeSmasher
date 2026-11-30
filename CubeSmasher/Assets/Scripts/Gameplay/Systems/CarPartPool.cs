@@ -70,16 +70,10 @@ public class CarPartPool : MonoBehaviour
     public bool TryGetObject(out CarPart part)
     {
         EnsureQueue();
-
         part = _pool.Count > 0 ? _pool.Dequeue() : CreateObject();
-
-        if (part == null)
-        {
-            return false;
-        }
+        if (part == null) return false;
 
         part.ResetState();
-        part.gameObject.SetActive(true);
         ActiveCount++;
         return true;
     }
@@ -96,6 +90,8 @@ public class CarPartPool : MonoBehaviour
 
         part.gameObject.SetActive(false);
         part.transform.SetParent(transform, false);
+        part.transform.localPosition = Vector3.zero;      // ← добавлено
+        part.transform.localRotation = Quaternion.identity;  // ← добавлено
         _pool.Enqueue(part);
 
         if (ActiveCount > 0)
