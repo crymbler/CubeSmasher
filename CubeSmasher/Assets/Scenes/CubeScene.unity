@@ -288,7 +288,7 @@ MonoBehaviour:
   _critDamageColor: {r: 1, g: 0, b: 0, a: 1}
   _sparkColor: {r: 1, g: 0.75, b: 0.2, a: 1}
   _sparkCount: 40
-  _shockwaveForce: 10
+  _shockwaveForce: 6
 --- !u!114 &243728792
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -401,10 +401,10 @@ MonoBehaviour:
   _openShopButton: {fileID: 216927308319983579}
   _audioMixer: {fileID: 24100000, guid: 657c990bc4a9fd44da75491a792bb0e1, type: 2}
   _musicClip: {fileID: 8300000, guid: f8e4119b72c9c3f41b20ec85d3612958, type: 3}
-  _clickClip: {fileID: 8300000, guid: 92cd7a6d5b76a47489835fbfb2795d72, type: 3}
-  _hammerHitClip: {fileID: 8300000, guid: 8594417678d35d74d9dd7b11fd680eb0, type: 3}
+  _clickClip: {fileID: 8300000, guid: 686a8338982fcfe4e8e8a0f07a8bdf57, type: 3}
+  _hammerHitClip: {fileID: 8300000, guid: 686a8338982fcfe4e8e8a0f07a8bdf57, type: 3}
   _unlockClip: {fileID: 8300000, guid: 1821151bf3d44ab4ca36184af29cb227, type: 3}
-  _splitClip: {fileID: 0}
+  _splitClip: {fileID: 8300000, guid: 0a5688b7efd96aa418f6484531bf22a7, type: 3}
   _settingsView: {fileID: 247735098}
   _openSettingsButton: {fileID: 18127260757781554}
   _cosmeticShopView: {fileID: 1613696094}
@@ -1089,7 +1089,7 @@ Light:
   m_Type: 1
   m_Shape: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1
+  m_Intensity: 0.35
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1860,7 +1860,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -2683,7 +2683,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0

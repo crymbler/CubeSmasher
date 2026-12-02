@@ -35,6 +35,14 @@ public class HammerCaster : MonoBehaviour
     [SerializeField] private int _sparkCount = 18;
     [SerializeField] private float _shockwaveForce = 4f;
 
+    [Header("Тряска камеры")]
+    [Tooltip("Импульс на попадание, 0..1. 0.25 — едва различимо, 0.4 — ощутимо, 0.7 — явно. " +
+             "Работает только если на камере есть CameraShake.")]
+    [SerializeField] private float _shakeAmount = 0.4f;
+
+    [Tooltip("Множитель импульса на критический удар.")]
+    [SerializeField] private float _critShakeMultiplier = 1.6f;
+
     private HammerCast _cast;
     private HammerDamageText _damageText;
     private ParticleSystem _sparks;
@@ -121,6 +129,13 @@ public class HammerCaster : MonoBehaviour
         // по трём кубам один был бы критом, а другой нет — выглядит как баг
         bool isCrit = Random.value < _critChance;
         float damage = isCrit ? _damage * _critDamage : _damage;
+
+        // Тряска только по реальному попаданию: взмах в пустоту камеру не двигает.
+        // Один импульс на взмах, а не на каждую разбитую деталь в радиусе.
+        if (hits.Length > 0)
+        {
+            CameraShake.Pulse(_shakeAmount * (isCrit ? _critShakeMultiplier : 1f));
+        }
 
         foreach (Collider hit in hits)
         {
