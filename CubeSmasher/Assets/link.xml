@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Список сборок, которые нельзя вырезать управляемым стриппингом.
+  Сейчас WebGL стоит managedStrippingLevel: 4 (Minimal), поэтому файл ни на что не влияет.
+  Он понадобится в момент перехода на 2 (Medium) или 3 (High):
+  Newtonsoft и YG2 сохраняют данные через рефлексию, Localization — через addressables
+  и типы, которые линкер не видит из кода.
+-->
+<linker>
+  <assembly fullname="Newtonsoft.Json" preserve="all" />
+  <assembly fullname="YG" preserve="all" />
+  <assembly fullname="Unity.Localization" preserve="all" />
+  <assembly fullname="Unity.ResourceManager" preserve="all" />
+  <assembly fullname="Assembly-CSharp" preserve="all" />
+</linker>
