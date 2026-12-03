@@ -106,7 +106,7 @@ MonoBehaviour:
         m_LocalVariables: []
       Name: "\u042D\u043B\u0438\u0442\u043D\u043E\u0435 \u0431\u043B\u044E\u0434\u0446\u0435"
       ModelPrefab: {fileID: 2122227916383651965, guid: 2d28de5810727dc43aae6ecdacf48efc, type: 3}
-      Material: {fileID: 2100000, guid: 3febeae92ada2d0468fae07bf2b6be56, type: 2}
+      Material: {fileID: 0}
       UnlockStage: 0
       IsDefault: 0
       ForCoins: 0
