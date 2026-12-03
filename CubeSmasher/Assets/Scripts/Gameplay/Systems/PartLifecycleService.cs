@@ -213,9 +213,11 @@ public class PartLifecycleService
         _stageModel.AddProgress(1);
 
         // Новые осколки уходят в систему гниения (если она включена)
-        int fragments = _fractureSystem.ProcessFracture(
+        // Звук играем на любую разрушенную деталь, а не только когда она раскололась:
+        // у деталей 2+ поколения осколков нет, и раньше они умирали молча.
+        _fractureSystem.ProcessFracture(
             destroyedPart, _stageModel.CurrentStage, HandlePartDestroyed, _onFragmentSpawned);
-        if (fragments > 0) PlaySplitSound();
+        PlaySplitSound();
 
         if (wasRootPart)
         {
@@ -246,12 +248,15 @@ public class PartLifecycleService
     /// <summary>
     /// Звук раскола: один на разбитую деталь, а не на каждый осколок.
     /// Иначе при 2–4 осколках звук бы утроился и слился в треск.
+    /// Повторные вызовы внутри ImpactCooldown гасит сам AudioService.
     /// </summary>
     private void PlaySplitSound()
     {
         if (!CubeSmasher.Infrastructure.ServiceLocator.Instance.TryGet(
                 out CubeSmasher.Infrastructure.AudioService audio)) return;
 
-        audio.PlaySfxVaried(CubeSmasher.UI.AudioClipLibrary.Split);
+        // Своя карусель ударных источников со встроенным троттлингом:
+        // частые расколы не выбивают звуки меню и не плодят десяток наложенных клипов.
+        audio.PlayImpactSfx(CubeSmasher.UI.AudioClipLibrary.Split);
     }
 }

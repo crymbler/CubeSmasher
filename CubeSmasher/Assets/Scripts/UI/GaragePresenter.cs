@@ -84,7 +84,7 @@ public class GaragePresenter : IDisposable
         int i = _garage.ViewedIndex;
         GarageCarData car = cars[i];
 
-        _view.ShowCar(i, car.GetName(), car.GetDescription(), car.Characteristics,
+        _view.ShowCar(i, car.GetName(), car.GetDescription(), CarStatsText.For(car),
                       car.IncomePerSecond, _garage.GetState(i), i == _garage.SelectedIndex,
                       car.UnlockStage, car.ModelPrefab);
     }

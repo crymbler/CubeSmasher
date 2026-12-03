@@ -17,7 +17,23 @@ namespace CubeSmasher.UI
         public static AudioClip Click;
         public static AudioClip HammerHit;
         public static AudioClip Unlock;
-        public static AudioClip Split;
+
+        private static AudioClip _split;
+
+        /// <summary>
+        /// Звук раскола детали. Файла Split.mp3 в проекте пока нет, поэтому AudioInitializer
+        /// кладёт сюда null — и раскол играл в полной тишине. Если клип не назначен,
+        /// звук синтезируется кодом, чтобы раскол слышно было всегда.
+        /// </summary>
+        public static AudioClip Split
+        {
+            get
+            {
+                if (_split == null) _split = SplitCrunch.CreateClip();
+                return _split;
+            }
+            set => _split = value;
+        }
 
         private static AudioClip _sliderTick;
         public static AudioClip SliderTick => _sliderTick ??= SliderPlip.CreateClip();

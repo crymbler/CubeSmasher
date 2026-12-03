@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using CubeSmasher.Core.Interfaces;
 using UnityEngine;
 using UnityEngine.UI;
-using YG;
 
 namespace CubeSmasher.Infrastructure.Initializers
 {
@@ -57,16 +56,8 @@ namespace CubeSmasher.Infrastructure.Initializers
             }
         }
 
-        private static void ShowMenuInterstitial()
-        {
-            if (YG2.saves.isAdsRemoved) return;
-            if (!YG2.isTimerAdvCompleted || YG2.nowAdsShow) return;
-
-            if (AdCountdownPanel.Instance != null)
-                AdCountdownPanel.Instance.Play(YG2.InterstitialAdvShow);
-            else
-                YG2.InterstitialAdvShow();
-        }
+        // Кулдаун, покупка «без рекламы» и занятый эфир проверяются внутри InterstitialAds.
+        private static void ShowMenuInterstitial() => InterstitialAds.ShowIfAllowed();
 
         public void Initialize()
         {

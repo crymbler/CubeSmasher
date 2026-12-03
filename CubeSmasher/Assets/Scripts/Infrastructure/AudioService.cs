@@ -34,8 +34,20 @@ namespace CubeSmasher.Infrastructure
 
         private readonly AudioSource _music;
         private readonly AudioSource[] _sfxPool;
+
+        /// <summary>
+        /// Один выделенный источник под ударные звуки (раскол детали).
+        /// Вынесен из UI-пула, чтобы частые расколы не выбивали клики из меню;
+        /// и он один, поэтому новый раскол перезапускает звук, а не накладывается поверх.
+        /// </summary>
+        private readonly AudioSource _impact;
+
+        /// <summary>Не чаще одного раскола за этот интервал: иначе несколько попаданий в одном кадре дают треск.</summary>
+        private const float ImpactCooldown = 0.05f;
+
         private readonly AudioMixer _mixer;
         private int _nextSfxIndex;
+        private float _lastImpactTime = -999f;
 
         public AudioService(AudioMixer mixer)
         {
@@ -88,6 +100,17 @@ namespace CubeSmasher.Infrastructure
                 }
             }
 
+            // Ударный источник живёт на том же DontDestroyOnLoad-хосте, а не в сцене:
+            // сценовый объект умрёт при перезагрузке сцены и оборвёт звук, а ещё он не попадёт
+            // в группы микшера, и ползунок "звуки" на него не подействует.
+            // Индекс считаем от 1 (музыка) + SfxPoolSize, чтобы повторная инициализация
+            // переиспользовала уже созданный компонент, а не плодила новые.
+            AudioSource[] allSources = host.GetComponents<AudioSource>();
+            int impactIndex = 1 + SfxPoolSize;
+            _impact = impactIndex < allSources.Length ? allSources[impactIndex] : host.AddComponent<AudioSource>();
+            _impact.playOnAwake = false;
+            _impact.spatialBlend = 0f;
+
             AudioMixerGroup musicGroup = FindGroup("Music");
             AudioMixerGroup sfxGroup = FindGroup("UI") ?? FindGroup("Sound");
             if (musicGroup != null) _music.outputAudioMixerGroup = musicGroup;
@@ -96,6 +119,8 @@ namespace CubeSmasher.Infrastructure
             {
                 if (sfxGroup != null) _sfxPool[i].outputAudioMixerGroup = sfxGroup;
             }
+
+            if (sfxGroup != null) _impact.outputAudioMixerGroup = sfxGroup;
 
 
             ApplyVolumes(YG2.saves.musicVolume, YG2.saves.soundVolume);
@@ -163,6 +188,23 @@ namespace CubeSmasher.Infrastructure
             PlaySfx(clip, volume, pitch);
         }
 
+        /// <summary>
+        /// Звук раскола: ровно один, на выделенном источнике.
+        /// Предыдущий обрывается, поэтому пять разбитых за кадр деталей дают один звук, а не кашу.
+        /// </summary>
+        public void PlayImpactSfx(AudioClip clip, float volume = 1f)
+        {
+            if (clip == null || _impact == null) return;
+            if (Time.unscaledTime - _lastImpactTime < ImpactCooldown) return;
+
+            _lastImpactTime = Time.unscaledTime;
+
+            // Stop снимает все прошлые PlayOneShot на этом источнике — играет только новый.
+            _impact.Stop();
+            _impact.pitch = Random.Range(PitchMin, PitchMax);
+            _impact.PlayOneShot(clip, Mathf.Clamp01(volume));
+        }
+
         public void PlaySfx(AudioClip clip, float volume, float pitch)
         {
             if (clip == null || _sfxPool.Length == 0) return;
@@ -203,6 +245,8 @@ namespace CubeSmasher.Infrastructure
             {
                 _sfxPool[i].volume = volume;
             }
+
+            _impact.volume = volume;
         }
 
         private AudioMixerGroup FindGroup(string name)
