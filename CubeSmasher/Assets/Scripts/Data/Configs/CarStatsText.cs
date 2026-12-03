@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using UnityEngine;
 
@@ -64,15 +64,15 @@ public static class CarStatsText
     {
         switch (stat)
         {
-            case StatType.HammerDamage:   return "stat.damage";
-            case StatType.HammerRadius:   return "stat.radius";
-            case StatType.CritChance:     return "stat.crit";
-            case StatType.CritDamage:     return "stat.crit_damage";
-            case StatType.AttackSpeed:    return "stat.speed";
-            case StatType.SpawnParts:     return "stat.parts";
-            case StatType.RespawnDelay:   return "stat.delay";
+            case StatType.HammerDamage: return "stat.damage";
+            case StatType.HammerRadius: return "stat.radius";
+            case StatType.CritChance: return "stat.crit";
+            case StatType.CritDamage: return "stat.crit_damage";
+            case StatType.AttackSpeed: return "stat.speed";
+            case StatType.SpawnParts: return "stat.parts";
+            case StatType.RespawnDelay: return "stat.delay";
             case StatType.BigPartsChance: return "stat.big_parts";
-            default:                      return "stat." + stat;
+            default: return "stat." + stat;
         }
     }
 }

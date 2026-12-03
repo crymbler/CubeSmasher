@@ -766,7 +766,7 @@ Transform:
   m_GameObject: {fileID: 1838675134}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
-  m_LocalPosition: {x: 150.1208, y: 86.57541, z: 90.08476}
+  m_LocalPosition: {x: -1243, y: 121.9, z: -47}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -798,7 +798,7 @@ Transform:
   m_GameObject: {fileID: 1968124312}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -75.34026, y: 10.443957, z: -10.468378}
+  m_LocalPosition: {x: 0.6, y: -0, z: 100}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -817,14 +817,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _gameSceneName: CubeScene
-  _fallingCubePrefab: {fileID: 5355824407628037511, guid: cbbbc373236affa48a534a67555768ae, type: 3}
+  _fallingCubePrefab: {fileID: 1646618386060655365, guid: 76506412880448c428b8c81ccd8927ae, type: 3}
   _cubeCount: 60
-  _fallSpeed: 0.55
-  _area: {x: 8, y: 12}
-  _depthRange: {x: -2, y: 4}
-  _scaleRange: {x: 0.6, y: 1.4}
+  _fallSpeed: 10
+  _area: {x: 200, y: 140}
+  _depthRange: {x: 1, y: 1}
+  _scaleRange: {x: 6, y: 6}
   _progressBar: {fileID: 165031747}
-  _minShowSeconds: 1.5
+  _minShowSeconds: 2
 --- !u!1 &2006239557
 GameObject:
   m_ObjectHideFlags: 0

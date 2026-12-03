@@ -85,8 +85,8 @@ public class GaragePresenter : IDisposable
         GarageCarData car = cars[i];
 
         _view.ShowCar(i, car.GetName(), car.GetDescription(), CarStatsText.For(car),
-                      car.IncomePerSecond, _garage.GetState(i), i == _garage.SelectedIndex,
-                      car.UnlockStage, car.ModelPrefab);
+              car.IncomePerSecond, _garage.GetState(i), i == _garage.SelectedIndex,
+              car.UnlockStage, car.ModelPrefab);
     }
 
     public void Dispose()

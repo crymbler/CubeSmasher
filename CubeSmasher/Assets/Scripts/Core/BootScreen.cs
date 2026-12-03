@@ -11,7 +11,7 @@ namespace CubeSmasher.Core
         [Tooltip("Имя игровой сцены, которую нужно загрузить (как в Build Settings)")]
         [SerializeField] private string _gameSceneName = "CubeScene";
 
-        [Tooltip("Префаб куба для водопада")]
+        [Tooltip("Префаб куба для водопада (без Rigidbody)")]
         [SerializeField] private GameObject _fallingCubePrefab;
 
         [Tooltip("Сколько кубов в водопаде")]
@@ -20,7 +20,7 @@ namespace CubeSmasher.Core
         [Tooltip("Скорость падения, единиц в секунду")]
         [SerializeField] private float _fallSpeed = 3f;
 
-        [Tooltip("Ширина и высота области падения (высота задаёт верх и низ)")]
+        [Tooltip("Ширина и высота области падения")]
         [SerializeField] private Vector2 _area = new Vector2(8f, 12f);
 
         [Tooltip("Глубина области: кубы распределяются по Z в этом диапазоне")]
@@ -46,33 +46,34 @@ namespace CubeSmasher.Core
 
         private void Update()
         {
-            float top = _area.y * 0.5f;
-            float bottom = -top;
-            float step = _fallSpeed * Time.deltaTime;
-
+            float bottom = -_area.y * 0.5f;
             for (int i = 0; i < _cubes.Count; i++)
             {
                 Transform c = _cubes[i];
                 Vector3 p = c.localPosition;
-                p.y -= step;
-                if (p.y < bottom) p.y = top;
+                p.y -= _fallSpeed * Time.deltaTime;
+                if (p.y < bottom) p.y = SpawnHeight();
                 c.localPosition = p;
             }
+        }
+
+        private float SpawnHeight()
+        {
+            return _area.y * 0.5f + Random.Range(0f, _area.y * 0.05f);
         }
 
         private void SpawnCubes()
         {
             if (_fallingCubePrefab == null) return;
 
-            float top = _area.y * 0.5f;
-
             for (int i = 0; i < _cubeCount; i++)
             {
                 GameObject c = Instantiate(_fallingCubePrefab, transform);
-                StripGameplay(c);
+
+                PrepareCube(c);
 
                 float x = Random.Range(-_area.x * 0.5f, _area.x * 0.5f);
-                float y = Random.Range(-top, top);
+                float y = Random.Range(-_area.y * 0.5f, _area.y * 0.5f);
                 float z = Random.Range(_depthRange.x, _depthRange.y);
                 c.transform.localPosition = new Vector3(x, y, z);
                 c.transform.localRotation = Random.rotation;
@@ -81,21 +82,17 @@ namespace CubeSmasher.Core
             }
         }
 
-        private static void StripGameplay(GameObject cube)
+        private void PrepareCube(GameObject cube)
         {
-            foreach (CarPart part in cube.GetComponentsInChildren<CarPart>(true))
-            {
-                Destroy(part);
-            }
-
             foreach (Rigidbody body in cube.GetComponentsInChildren<Rigidbody>(true))
             {
-                Destroy(body);
+                body.isKinematic = true;
+                body.detectCollisions = false;
             }
 
             foreach (Collider col in cube.GetComponentsInChildren<Collider>(true))
             {
-                Destroy(col);
+                col.enabled = false;
             }
 
             foreach (ColorChanger changer in cube.GetComponentsInChildren<ColorChanger>(true))

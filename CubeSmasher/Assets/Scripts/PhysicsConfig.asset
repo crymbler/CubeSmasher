@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: PhysicsConfig
   m_EditorClassIdentifier: 
   PartPrefabs:
-  - {fileID: 647332116769642720, guid: 690610e33d6d65a44bde61f78517bfd2, type: 3}
-  - {fileID: 3749039155405282613, guid: a066670c0eced6149a2bb7bcf4b16ba7, type: 3}
   - {fileID: 4919010331580243469, guid: 6b0132c92e86cd14cb3fa30209d6b3ee, type: 3}
   - {fileID: 4671144210264404130, guid: b899ae5aadc649e42bad882e93bdc754, type: 3}
   - {fileID: 2258121369140293428, guid: b95bbd74b8be4414e8944291544383bd, type: 3}
