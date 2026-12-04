@@ -101,7 +101,12 @@ public static class UiText
         value = null;
         if (localized == null || localized.IsEmpty || _table == null) return false;
 
-        string key = localized.TableEntryReference.ToString();
+        TableEntryReference reference = localized.TableEntryReference;
+
+        // Ссылка на запись бывает по имени ключа или по id — ResolveKeyName умеет оба
+        string key = reference.ResolveKeyName(_table.SharedData);
+        if (string.IsNullOrEmpty(key)) key = reference;
+
         if (string.IsNullOrEmpty(key)) return false;
 
         StringTableEntry entry = _table.GetEntry(key);
