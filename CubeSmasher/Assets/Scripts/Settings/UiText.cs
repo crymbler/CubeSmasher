@@ -1,4 +1,5 @@
 using UnityEngine.Localization;
+using UnityEngine.Localization.Tables;
 using YG;
 
 /// <summary>
@@ -73,16 +74,64 @@ public static class UiText
             { "car.monster.desc", ("Монстр-трак, который давит всё", "A monster truck that crushes everything", "Her şeyi ezen canavar kamyon") },
         };
 
+    /// <summary>
+    /// Таблица, УЖЕ загруженная через LocalizationRefresher. Читаем строки прямо из неё.
+    ///
+    /// Почему не LocalizedString.GetLocalizedString(): внутри он вызывает
+    /// AsyncOperationHandle.WaitForCompletion(), а на WebGL это бросает
+    /// «WebGLPlayer does not support synchronous Addressable loading».
+    /// Исключение улетало из LocalizedUiLabel.Refresh -> UIWiringInitializer.Initialize
+    /// -> Bootstrapper.Awake, обрывало инициализацию, обработчики на кнопки не
+    /// навешивались. В редакторе тот же код работает: там ждать синхронно можно.
+    /// </summary>
+    private static StringTable _table;
+
+    /// <summary>Вызывается из LocalizationRefresher после асинхронной загрузки таблицы.</summary>
+    public static void SetTable(StringTable table) => _table = table;
+
+    /// <summary>
+    /// Безопасное чтение поля LocalizedString. Возвращает false, если таблица ещё
+    /// не загружена — вызывающий берёт свой текстовый фолбэк.
+    /// LocalizedString.GetLocalizedString() здесь использовать НЕЛЬЗЯ: внутри он
+    /// вызывает Addressables.WaitForCompletion(), а на WebGL это бросает
+    /// «WebGLPlayer does not support synchronous Addressable loading».
+    /// </summary>
+    public static bool TryGet(LocalizedString localized, out string value)
+    {
+        value = null;
+        if (localized == null || localized.IsEmpty || _table == null) return false;
+
+        string key = localized.TableEntryReference.ToString();
+        if (string.IsNullOrEmpty(key)) return false;
+
+        StringTableEntry entry = _table.GetEntry(key);
+        if (entry == null) return false;
+
+        value = entry.LocalizedValue;
+        return !string.IsNullOrEmpty(value) && !IsMissing(value);
+    }
+
     public static string Get(string key, params object[] args)
     {
-        var ls = new LocalizedString(Table, key);
-        if (args != null && args.Length > 0) ls.Arguments = args;
+        if (string.IsNullOrEmpty(key)) return key;
 
-        string text = ls.GetLocalizedString();
+        string text = null;
+
+        if (_table != null)
+        {
+            StringTableEntry entry = _table.GetEntry(key);
+            if (entry != null) text = entry.LocalizedValue;
+        }
 
         // Пусто, вернулся сам ключ или Unity сказал "перевода нет" - берём фолбэк
         if (string.IsNullOrEmpty(text) || text == key || IsMissing(text))
             return FallbackText(key, args);
+
+        if (args != null && args.Length > 0)
+        {
+            try { text = string.Format(text, args); }
+            catch (System.FormatException) { }
+        }
 
         return text;
     }

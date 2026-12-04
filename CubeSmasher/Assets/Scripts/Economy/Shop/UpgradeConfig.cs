@@ -28,7 +28,7 @@ public class UpgradeConfig : ScriptableObject
     {
         get
         {
-            if (LocalizedName != null && !LocalizedName.IsEmpty) return LocalizedName.GetLocalizedString();
+            if (UiText.TryGet(LocalizedName, out string localizedName)) return localizedName;
             if (string.IsNullOrEmpty(StatNameKey)) return UpgradeName;
 
             int space = string.IsNullOrEmpty(UpgradeName) ? -1 : UpgradeName.LastIndexOf(' ');

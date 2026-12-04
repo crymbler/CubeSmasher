@@ -101,7 +101,8 @@
 #if BACKGROUND_FILENAME
         var backgroundUnity = "url('" + buildUrl + "/{{{ BACKGROUND_FILENAME.replace(/'/g, '%27') }}}') center / cover";
 #endif
-        loadingCover.style.background = "url('Images/background.png') center / cover";
+        // background.png в шаблоне нет (404). Оставляем фон канваса по умолчанию,
+        // по центру и так показывается logo.png.
         loadingCover.style.display = "";
 
         let StartUnityInstance;
@@ -117,7 +118,10 @@
 
         document.addEventListener('contextmenu', event => event.preventDefault());
         document.addEventListener('visibilitychange', () => SetVisibility(!document.hidden));
-        window.addEventListener('blur', () => SetVisibility(false));
+        // Пауза только по реальному скрытию вкладки.
+        // В iframe на Яндексе blur прилетает при каждом тапе по панели портала,
+        // а focus обратно не приходит — игра оставалась на паузе (Time.timeScale = 0).
+        window.addEventListener('blur', () => { if (document.hidden) SetVisibility(false); });
         window.addEventListener('focus', () => SetVisibility(true));
 
         window.addEventListener('pointerdown', () => {
@@ -164,6 +168,14 @@
                 }
 
                 window.addEventListener('focus', removeBlocker);
+
+                // Страховка: в iframe на телефоне focus может не прийти никогда,
+                // и прозрачная кнопка на весь экран остаётся навсегда —
+                // она перехватывала все тапы, поэтому кнопки «не нажимались».
+                window.addEventListener('pointerdown', removeBlocker, true);
+                window.addEventListener('touchstart', removeBlocker, true);
+                document.addEventListener('visibilitychange', removeBlocker);
+                setTimeout(removeBlocker, 1000);
             });
 
             window.blurFocusHandlersInstalled = true;

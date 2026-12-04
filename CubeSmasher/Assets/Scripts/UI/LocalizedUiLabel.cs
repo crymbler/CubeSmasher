@@ -10,7 +10,18 @@ namespace CubeSmasher.UI
 
         public void Refresh()
         {
-            if (_label != null && !string.IsNullOrEmpty(_key)) _label.text = UiText.Get(_key);
+            if (_label == null || string.IsNullOrEmpty(_key)) return;
+
+            // Подпись не должна ронять инициализацию всей сцены:
+            // Refresh вызывается из UIWiringInitializer.Initialize -> Bootstrapper.Awake.
+            try
+            {
+                _label.text = UiText.Get(_key);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[LocalizedUiLabel] '{_key}': {e}");
+            }
         }
     }
 }

@@ -68,8 +68,7 @@ namespace CubeSmasher.Data.Configs
         {
             if (LocalizedName != null && !LocalizedName.IsEmpty)
             {
-                string translated = LocalizedName.GetLocalizedString();
-                if (!string.IsNullOrEmpty(translated)) return translated;
+                if (UiText.TryGet(LocalizedName, out string translated)) return translated;
             }
 
             return string.IsNullOrEmpty(Name) ? Id : Name;
@@ -100,8 +99,7 @@ namespace CubeSmasher.Data.Configs
         {
             if (LocalizedTitle != null && !LocalizedTitle.IsEmpty)
             {
-                string translated = LocalizedTitle.GetLocalizedString();
-                if (!string.IsNullOrEmpty(translated)) return translated;
+                if (UiText.TryGet(LocalizedTitle, out string translated)) return translated;
             }
 
             return string.IsNullOrEmpty(Title) ? Id : Title;

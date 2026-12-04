@@ -41,6 +41,11 @@ namespace CubeSmasher.Settings
             _installed = true;
 
             LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+
+            // Локаль могла быть выбрана ещё до установки хука: тогда событие
+            // SelectedLocaleChanged уже не придёт и таблица не загрузится.
+            Locale current = LocalizationSettings.SelectedLocale;
+            if (current != null) HandleLocaleChanged(current);
         }
 
         /// <summary>
@@ -90,6 +95,10 @@ namespace CubeSmasher.Settings
                 {
                     return;
                 }
+
+                // Отдаём загруженную таблицу в UiText: дальше строки читаются из неё
+                // синхронно, без Addressables.WaitForCompletion (на WebGL он бросает)
+                UiText.SetTable(h.Result);
 
                 LanguageReady?.Invoke();
             };
