@@ -3685,6 +3685,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8601449125849571548, guid: eb952e1138f31634f9d0a5824acdad82, type: 3}
+      propertyPath: m_text
+      value: "\u0441\u0442\u0430\u0434\u0438\u044F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8601449125849571548, guid: eb952e1138f31634f9d0a5824acdad82, type: 3}
       propertyPath: m_fontSize
       value: 43.85
       objectReference: {fileID: 0}
