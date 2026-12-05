@@ -42,10 +42,20 @@ namespace CubeSmasher.Settings
 
             LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
 
-            // Локаль могла быть выбрана ещё до установки хука: тогда событие
-            // SelectedLocaleChanged уже не придёт и таблица не загрузится.
-            Locale current = LocalizationSettings.SelectedLocale;
-            if (current != null) HandleLocaleChanged(current);
+            // Хук мог опоздать. SelectedLocaleChanged приходит один раз — когда Unity
+            // Localization применила стартовую локаль. Если это случилось до установки
+            // хука, таблица сама не загрузится, UiText останется на фолбэке, и подписи
+            // навигации так и будут висеть английскими: "Garage" вместо "Гараж".
+            AsyncOperationHandle init = LocalizationSettings.InitializationOperation;
+            if (init.IsDone) Kick();
+            else init.Completed += _ => Kick();
+        }
+
+        /// <summary>Загрузить таблицу для уже выбранной локали, если она есть.</summary>
+        private static void Kick()
+        {
+            Locale selected = LocalizationSettings.SelectedLocale;
+            if (selected != null) HandleLocaleChanged(selected);
         }
 
         /// <summary>

@@ -3,6 +3,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using YG;
 
+// Диагностический оверлей. В релиз НЕ идёт: рисует чёрный прямоугольник
+// поверх половины экрана.
+//
+// Включение: Player Settings -> Other Settings -> Scripting Define Symbols,
+// платформа WebGL, добавить CS_DIAG_OVERLAY. Без этого символа класс не
+// компилируется вообще и в билд не попадает.
+#if CS_DIAG_OVERLAY
+
 namespace CubeSmasher.Diagnostics
 {
     /// <summary>
@@ -213,3 +221,4 @@ namespace CubeSmasher.Diagnostics
         }
     }
 }
+#endif
