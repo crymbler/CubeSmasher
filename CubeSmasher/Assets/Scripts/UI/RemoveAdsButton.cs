@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using YG;
@@ -6,6 +7,18 @@ namespace CubeSmasher.UI
 {
     /// <summary>
     /// Кнопка «убрать рекламу». Товар НЕрасходуемый.
+    ///
+    /// ПРО ВЛОЖЕННЫЕ КНОПКИ. В сцене внутрь RemoveAdButton засунут лишний
+    /// BtnGarage (140x120, sprite voxel_btn_pink) со своим собственным Button
+    /// и ButtonClickSound. Видимая игроку розовая плитка — это именно он,
+    /// а не родитель. Событие клика достаётся БЛИЖАЙШЕМУ обработчику вверх
+    /// по иерархии, поэтому клик по плитке уходил в BtnGarage: звук играл,
+    /// а RemoveAdsButton на родителе не получал ничего.
+    ///
+    /// Поэтому подписываемся на ВСЕ Button в поддереве, а не только на свой.
+    /// За один клик срабатывает ровно один Button, так что двойного вызова нет.
+    /// Правильное лечение — убрать BtnGarage из RemoveAdButton:
+    /// Tools → CubeSmasher → HUD Preflight → Fix Nav Row.
     ///
     /// ВАЖНО ПРО Purchase.consumed. Это не признак «расходуемый товар» из
     /// консоли разработчика. Поле собирается в рантайме в InitPayments
@@ -25,28 +38,35 @@ namespace CubeSmasher.UI
         // что заведено в консоли разработчика. Здесь ровно removeAd.
         private const string ProductId = "removeAd";
 
-        private Button _button;
-        private bool _wired;
+        private readonly List<Button> _subscribed = new List<Button>();
 
-        /// <summary>
-        /// Отключение рекламы выдано в этом сеансе. Нужен, чтобы «самоизлечение»
-        /// в Refresh не отобрало покупку обратно. Плагин в
-        /// Payments_yandexPlatform.OnPurchaseSuccess сам ставит
-        /// PurchaseByID(id).consumed = true, то есть сразу после покупки
-        /// площадка в глазах IsOwned() выглядит как «не куплено», и без этого
-        /// флага браузерная ветка сняла бы флаг isAdsRemoved и сохранила сейв.
-        /// </summary>
+        private Button _button;
+
         private static bool _grantedThisSession;
 
         private void Awake()
         {
             _button = GetComponent<Button>();
 
-            if (_button != null)
+            // Собираем свой Button и все вложенные: клик может достаться любому
+            // из них, а обработчик должен быть общий.
+            Button[] all = GetComponentsInChildren<Button>(true);
+
+            for (int i = 0; i < all.Length; i++)
             {
-                _button.onClick.AddListener(OnClick);
-                _wired = true;
+                Button b = all[i];
+                if (b == null) continue;
+
+                b.onClick.RemoveListener(OnClick);
+                b.onClick.AddListener(OnClick);
+                _subscribed.Add(b);
             }
+
+            var names = new List<string>();
+            for (int i = 0; i < _subscribed.Count; i++) names.Add(_subscribed[i].name);
+
+            Debug.Log("[RemoveAds] подписан на кнопок: " + _subscribed.Count +
+                      " [" + string.Join(", ", names.ToArray()) + "]");
         }
 
         private void OnEnable()
@@ -69,14 +89,20 @@ namespace CubeSmasher.UI
 
         private void OnDestroy()
         {
-            if (_wired && _button != null) _button.onClick.RemoveListener(OnClick);
+            for (int i = 0; i < _subscribed.Count; i++)
+            {
+                if (_subscribed[i] != null) _subscribed[i].onClick.RemoveListener(OnClick);
+            }
+
+            _subscribed.Clear();
         }
 
         private void OnClick()
         {
             Debug.Log("[RemoveAds] клик получен, sdk=" + YG2.isSDKEnabled +
                       ", adsRemoved=" + SafeAdsRemoved() +
-                      ", owned=" + SafeIsOwned());
+                      ", owned=" + SafeIsOwned() +
+                      ", catalog=" + CatalogSize());
 
             if (!YG2.isSDKEnabled)
             {
@@ -108,13 +134,10 @@ namespace CubeSmasher.UI
             bool owned = SafeIsOwned();        // площадка подтверждает покупку
             bool removed = SafeAdsRemoved();   // флаг в сейве игрока
 
-            // Диагностика: по одной строке видно, откуда взялось состояние.
-            // catalog — сколько товаров вернула площадка. Если 0, покупки
-            // ещё не пришли и судить о владении нельзя.
             Debug.Log("[RemoveAds] состояние: sdk=" + YG2.isSDKEnabled +
                       ", owned=" + owned +
                       ", adsRemoved=" + removed +
-                      ", catalog=" + (YG2.purchases != null ? YG2.purchases.Length : -1));
+                      ", catalog=" + CatalogSize());
 
             if (owned && !removed)
             {
@@ -137,6 +160,12 @@ namespace CubeSmasher.UI
             // Кнопка нужна, пока реклама НЕ отключена. removed == true значит
             // «реклама убрана» — тогда кнопку и прячем.
             gameObject.SetActive(!removed);
+        }
+
+        private static int CatalogSize()
+        {
+            try { return YG2.purchases != null ? YG2.purchases.Length : -1; }
+            catch { return -1; }
         }
 
         /// <summary>Площадка вернула каталог и явно сказала, что товар не куплен.</summary>
