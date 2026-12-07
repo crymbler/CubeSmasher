@@ -4,79 +4,138 @@ using YG;
 
 namespace CubeSmasher.UI
 {
+    /// <summary>
+    /// Кнопка «убрать рекламу». Покупка НЕрасходуемая: id must exist в консоли
+    /// разработчика Яндекс Игр (Монетизация -> Внутриигровые покупки) и там же
+    /// стоять галка «расходуемая» = нет. Если id в консоли нет, payments.purchase()
+    /// отклоняется, YG2 пишет "Purchase Failed" в консоль браузера, а игрок не
+    /// видит вообще ничего — кнопка выглядит мёртвой.
+    /// </summary>
     [RequireComponent(typeof(Button))]
     public class RemoveAdsButton : MonoBehaviour
     {
         private const string ProductId = "RemoveAd";
 
         private Button _button;
+        private bool _wired;
 
         private void Awake()
         {
             _button = GetComponent<Button>();
-            _button.onClick.AddListener(Buy);
-        }
 
-        private void Start()
-        {
-            Refresh();
+            // Обработчик вешаем сразу и безусловно: он не зависит от состояния SDK.
+            // Раньше всё висело на OnEnable -> Refresh, который падал на неготовом SDK.
+            if (_button != null)
+            {
+                _button.onClick.AddListener(OnClick);
+                _wired = true;
+            }
         }
 
         private void OnEnable()
         {
             YG2.onPurchaseSuccess += OnPurchaseSuccess;
+            YG2.onPurchaseFailed += OnPurchaseFailed;
             YG2.onGetSDKData += Refresh;
             YG2.onGetPayments += Refresh;
+
             Refresh();
         }
 
         private void OnDisable()
         {
             YG2.onPurchaseSuccess -= OnPurchaseSuccess;
+            YG2.onPurchaseFailed -= OnPurchaseFailed;
             YG2.onGetSDKData -= Refresh;
             YG2.onGetPayments -= Refresh;
         }
 
         private void OnDestroy()
         {
-            _button.onClick.RemoveListener(Buy);
+            if (_wired && _button != null) _button.onClick.RemoveListener(OnClick);
+        }
+
+        private void OnClick()
+        {
+            Debug.Log("[RemoveAds] клик получен, sdk=" + YG2.isSDKEnabled +
+                      ", adsRemoved=" + SafeAdsRemoved() +
+                      ", owned=" + SafeIsOwned());
+
+            if (!YG2.isSDKEnabled)
+            {
+                Debug.LogWarning("[RemoveAds] SDK ещё не готов — покупка не отправлена");
+                return;
+            }
+
+            if (SafeAdsRemoved())
+            {
+                Debug.LogWarning("[RemoveAds] реклама уже отключена, покупка не отправлена");
+                Refresh();
+                return;
+            }
+
+            Debug.Log("[RemoveAds] отправка покупки " + ProductId);
+            YG2.BuyPayments(ProductId);
         }
 
         private void Refresh()
         {
-            if (!YG2.saves.isAdsRemoved && IsOwned()) GrantAdsRemoval();
-            if (YG2.saves.isAdsRemoved) gameObject.SetActive(false);
+            // Пока SDK не отдал данные, YG2.saves и PurchaseByID недоступны —
+            // любое обращение к ним бросает исключение.
+            if (!YG2.isSDKEnabled) return;
+
+            if (!SafeAdsRemoved() && SafeIsOwned()) GrantAdsRemoval();
+            if (SafeAdsRemoved()) gameObject.SetActive(false);
         }
 
-        private static bool IsOwned()
+        private bool SafeAdsRemoved()
         {
-            var purchase = YG2.PurchaseByID(ProductId);
-            return purchase != null && !purchase.consumed;
+            try { return YG2.saves.isAdsRemoved; }
+            catch { return false; }
+        }
+
+        private static bool SafeIsOwned()
+        {
+            try
+            {
+                var purchase = YG2.PurchaseByID(ProductId);
+                return purchase != null && !purchase.consumed;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static void GrantAdsRemoval()
         {
-            YG2.saves.isAdsRemoved = true;
-            YG2.SaveProgress();
-        }
-
-        private void Buy()
-        {
-            if (YG2.saves.isAdsRemoved)
+            try
             {
-                Debug.LogWarning("RemoveAds: реклама уже отключена, покупка не отправлена");
-                return;
+                YG2.saves.isAdsRemoved = true;
+                YG2.SaveProgress();
             }
-            Debug.Log("RemoveAds: отправка покупки " + ProductId);
-            YG2.BuyPayments(ProductId);
+            catch (System.Exception e)
+            {
+                Debug.LogError("[RemoveAds] не удалось сохранить статус: " + e);
+            }
         }
 
         private void OnPurchaseSuccess(string purchasedId)
         {
             if (purchasedId != ProductId) return;
 
+            Debug.Log("[RemoveAds] покупка подтверждена: " + purchasedId);
             GrantAdsRemoval();
             Refresh();
+        }
+
+        private void OnPurchaseFailed(string purchasedId)
+        {
+            if (purchasedId != ProductId) return;
+
+            Debug.LogError("[RemoveAds] покупка отклонена площадкой: " + purchasedId +
+                           ". Проверь, что товар RemoveAd создан в консоли разработчика " +
+                           "и отмечен как НЕрасходуемый, а цена совпадает.");
         }
     }
 }
