@@ -28,6 +28,16 @@ namespace CubeSmasher.UI
         private Button _button;
         private bool _wired;
 
+        /// <summary>
+        /// Отключение рекламы выдано в этом сеансе. Нужен, чтобы «самоизлечение»
+        /// в Refresh не отобрало покупку обратно. Плагин в
+        /// Payments_yandexPlatform.OnPurchaseSuccess сам ставит
+        /// PurchaseByID(id).consumed = true, то есть сразу после покупки
+        /// площадка в глазах IsOwned() выглядит как «не куплено», и без этого
+        /// флага браузерная ветка сняла бы флаг isAdsRemoved и сохранила сейв.
+        /// </summary>
+        private static bool _grantedThisSession;
+
         private void Awake()
         {
             _button = GetComponent<Button>();
@@ -113,7 +123,7 @@ namespace CubeSmasher.UI
                 GrantAdsRemoval();
                 removed = true;
             }
-            else if (!owned && removed && PlatformConfirmsNotOwned())
+            else if (!owned && removed && !_grantedThisSession && PlatformConfirmsNotOwned())
             {
                 // Обратная ситуация: флаг стоит, а покупки нет. Так бывает после
                 // ошибочной выдачи в старых сборках. Площадка ЯВНО ответила, что
@@ -167,6 +177,8 @@ namespace CubeSmasher.UI
 
         private static void GrantAdsRemoval()
         {
+            _grantedThisSession = true;
+
             try
             {
                 YG2.saves.isAdsRemoved = true;
