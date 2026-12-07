@@ -134,7 +134,9 @@ namespace CubeSmasher.UI
                 removed = false;
             }
 
-            gameObject.SetActive(removed);
+            // Кнопка нужна, пока реклама НЕ отключена. removed == true значит
+            // «реклама убрана» — тогда кнопку и прячем.
+            gameObject.SetActive(!removed);
         }
 
         /// <summary>Площадка вернула каталог и явно сказала, что товар не куплен.</summary>
