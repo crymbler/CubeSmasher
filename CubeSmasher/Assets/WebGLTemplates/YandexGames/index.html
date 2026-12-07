@@ -67,7 +67,15 @@
         streamingAssetsUrl: "StreamingAssets",
             companyName: "{{{ COMPANY_NAME }}}",
             productName: "{{{ PRODUCT_NAME }}}",
-            productVersion: "{{{ PRODUCT_VERSION }}}"
+            productVersion: "{{{ PRODUCT_VERSION }}}",
+            // Unity 2022.3.62 ругается в консоль, что JS_FileSystem_Sync()
+            // устарел: без этого флага движок синхронизирует
+            // Application.persistentDataPath вручную и пишет
+            // "Manual synchronization ... is deprecated".
+            // С флагом IndexedDB синхронизируется сама при записи файла.
+            // Неизвестные ключи конфига Unity молча игнорирует, поэтому на
+            // более старых версиях строка ничего не ломает.
+            autoSyncPersistentDataPath: true
         };
 
         const container = document.querySelector("#unity-container");
