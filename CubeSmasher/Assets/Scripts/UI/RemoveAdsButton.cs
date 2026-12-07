@@ -5,18 +5,24 @@ using YG;
 namespace CubeSmasher.UI
 {
     /// <summary>
-    /// Кнопка «убрать рекламу». Покупка НЕрасходуемая: id must exist в консоли
-    /// разработчика Яндекс Игр (Монетизация -> Внутриигровые покупки) и там же
-    /// стоять галка «расходуемая» = нет. Если id в консоли нет, payments.purchase()
-    /// отклоняется, YG2 пишет "Purchase Failed" в консоль браузера, а игрок не
-    /// видит вообще ничего — кнопка выглядит мёртвой.
+    /// Кнопка «убрать рекламу». Товар НЕрасходуемый.
+    ///
+    /// ВАЖНО ПРО Purchase.consumed. Это не признак «расходуемый товар» из
+    /// консоли разработчика. Поле собирается в рантайме в InitPayments
+    /// (Assets/PluginYourGames/Modules/Payments/Scripts/Editor/CopyCode/Payments_js.js):
+    /// площадка отдаёт getCatalog() и getPurchases(), и для каждого товара
+    /// каталога ставится consumed = true, а если в getPurchases() нашлась
+    /// покупка с этим productID — consumed = false.
+    ///
+    /// То есть consumed == false означает «игрок это КУПИЛ».
+    /// Значение consumed в SettingsYG2.asset влияет только на симуляцию
+    /// в редакторе: на площадке каталог приходит из консоли разработчика.
     /// </summary>
     [RequireComponent(typeof(Button))]
     public class RemoveAdsButton : MonoBehaviour
     {
-        // Регистр ВАЖЕН: payments.purchase() и PurchaseByID() сравнивают id
-        // посимвольно с тем, что заведено в консоли разработчика. Здесь должно
-        // стоять ровно то же написание, что в поле ID товара, — removeAd.
+        // Регистр ВАЖЕН: payments.purchase() сравнивает id посимвольно с тем,
+        // что заведено в консоли разработчика. Здесь ровно removeAd.
         private const string ProductId = "removeAd";
 
         private Button _button;
@@ -26,8 +32,6 @@ namespace CubeSmasher.UI
         {
             _button = GetComponent<Button>();
 
-            // Обработчик вешаем сразу и безусловно: он не зависит от состояния SDK.
-            // Раньше всё висело на OnEnable -> Refresh, который падал на неготовом SDK.
             if (_button != null)
             {
                 _button.onClick.AddListener(OnClick);
@@ -81,14 +85,65 @@ namespace CubeSmasher.UI
             YG2.BuyPayments(ProductId);
         }
 
+        /// <summary>
+        /// Сверить локальный флаг с тем, что говорит площадка, и показать/скрыть кнопку.
+        ///
+        /// Площадка — источник правды для нерасходуемого товара: getPurchases()
+        /// возвращает его при каждом запуске, на любом устройстве.
+        /// </summary>
         private void Refresh()
         {
-            // Пока SDK не отдал данные, YG2.saves и PurchaseByID недоступны —
-            // любое обращение к ним бросает исключение.
             if (!YG2.isSDKEnabled) return;
 
-            if (!SafeAdsRemoved() && SafeIsOwned()) GrantAdsRemoval();
-            if (SafeAdsRemoved()) gameObject.SetActive(false);
+            bool owned = SafeIsOwned();        // площадка подтверждает покупку
+            bool removed = SafeAdsRemoved();   // флаг в сейве игрока
+
+            // Диагностика: по одной строке видно, откуда взялось состояние.
+            // catalog — сколько товаров вернула площадка. Если 0, покупки
+            // ещё не пришли и судить о владении нельзя.
+            Debug.Log("[RemoveAds] состояние: sdk=" + YG2.isSDKEnabled +
+                      ", owned=" + owned +
+                      ", adsRemoved=" + removed +
+                      ", catalog=" + (YG2.purchases != null ? YG2.purchases.Length : -1));
+
+            if (owned && !removed)
+            {
+                // Куплено, а флаг потерян (новое устройство, стёртый сейв) — восстанавливаем
+                Debug.Log("[RemoveAds] площадка подтвердила покупку — включаю отключение рекламы");
+                GrantAdsRemoval();
+                removed = true;
+            }
+            else if (!owned && removed && PlatformConfirmsNotOwned())
+            {
+                // Обратная ситуация: флаг стоит, а покупки нет. Так бывает после
+                // ошибочной выдачи в старых сборках. Площадка ЯВНО ответила, что
+                // товар не куплен (consumed == true при непустом каталоге),
+                // поэтому флаг снимаем — иначе кнопка исчезает навсегда.
+                Debug.LogWarning("[RemoveAds] флаг isAdsRemoved стоял без покупки — снимаю");
+                ClearAdsFlag();
+                removed = false;
+            }
+
+            gameObject.SetActive(removed);
+        }
+
+        /// <summary>Площадка вернула каталог и явно сказала, что товар не куплен.</summary>
+        private static bool PlatformConfirmsNotOwned()
+        {
+            try
+            {
+                if (YG2.purchases == null || YG2.purchases.Length == 0) return false;
+
+                var purchase = YG2.PurchaseByID(ProductId);
+                if (purchase == null) return false;
+
+                // true = в getPurchases() записи нет, то есть не куплено
+                return purchase.consumed;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private bool SafeAdsRemoved()
@@ -123,6 +178,19 @@ namespace CubeSmasher.UI
             }
         }
 
+        private static void ClearAdsFlag()
+        {
+            try
+            {
+                YG2.saves.isAdsRemoved = false;
+                YG2.SaveProgress();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("[RemoveAds] не удалось сбросить статус: " + e);
+            }
+        }
+
         private void OnPurchaseSuccess(string purchasedId)
         {
             if (purchasedId != ProductId) return;
@@ -136,9 +204,7 @@ namespace CubeSmasher.UI
         {
             if (purchasedId != ProductId) return;
 
-            Debug.LogError("[RemoveAds] покупка отклонена площадкой: " + purchasedId +
-                           ". Проверь, что товар removeAd создан в консоли разработчика " +
-                           "и отмечен как НЕрасходуемый, а цена совпадает.");
+            Debug.LogError("[RemoveAds] покупка отклонена площадкой: " + purchasedId);
         }
     }
 }
