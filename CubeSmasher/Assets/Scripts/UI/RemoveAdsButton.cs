@@ -14,7 +14,10 @@ namespace CubeSmasher.UI
     [RequireComponent(typeof(Button))]
     public class RemoveAdsButton : MonoBehaviour
     {
-        private const string ProductId = "RemoveAd";
+        // Регистр ВАЖЕН: payments.purchase() и PurchaseByID() сравнивают id
+        // посимвольно с тем, что заведено в консоли разработчика. Здесь должно
+        // стоять ровно то же написание, что в поле ID товара, — removeAd.
+        private const string ProductId = "removeAd";
 
         private Button _button;
         private bool _wired;
@@ -134,7 +137,7 @@ namespace CubeSmasher.UI
             if (purchasedId != ProductId) return;
 
             Debug.LogError("[RemoveAds] покупка отклонена площадкой: " + purchasedId +
-                           ". Проверь, что товар RemoveAd создан в консоли разработчика " +
+                           ". Проверь, что товар removeAd создан в консоли разработчика " +
                            "и отмечен как НЕрасходуемый, а цена совпадает.");
         }
     }
