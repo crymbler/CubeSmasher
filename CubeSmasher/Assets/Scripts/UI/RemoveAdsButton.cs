@@ -8,27 +8,24 @@ namespace CubeSmasher.UI
     /// <summary>
     /// Кнопка «убрать рекламу». Товар НЕрасходуемый.
     ///
-    /// ПРО ВЛОЖЕННЫЕ КНОПКИ. В сцене внутрь RemoveAdButton засунут лишний
-    /// BtnGarage (140x120, sprite voxel_btn_pink) со своим собственным Button
-    /// и ButtonClickSound. Видимая игроку розовая плитка — это именно он,
-    /// а не родитель. Событие клика достаётся БЛИЖАЙШЕМУ обработчику вверх
-    /// по иерархии, поэтому клик по плитке уходил в BtnGarage: звук играл,
-    /// а RemoveAdsButton на родителе не получал ничего.
+    /// ПРАВИЛО: флаг YG2.saves.isAdsRemoved только ВЫДАЁТСЯ, но никогда не
+    /// отзывается. Кнопка видна, пока флаг не выставлен.
     ///
-    /// Поэтому подписываемся на ВСЕ Button в поддереве, а не только на свой.
-    /// За один клик срабатывает ровно один Button, так что двойного вызова нет.
-    /// Правильное лечение — убрать BtnGarage из RemoveAdButton:
-    /// Tools → CubeSmasher → HUD Preflight → Fix Nav Row.
+    /// Раньше здесь была обратная ветка: если флаг стоял, а площадка говорила
+    /// «не куплено» — флаг снимался. Это оказалось ловушкой. Плагин в
+    /// BuyPayments (Payments_js.js) консумировал покупку сразу после оплаты,
+    /// из-за чего нерасходуемый товар исчезал у площадки навсегда. После
+    /// перезапуска getPurchases() возвращал пусто, «самоизлечение» видело
+    /// расхождение и стирало флаг — кнопка возвращалась, хотя игрок заплатил.
     ///
-    /// ВАЖНО ПРО Purchase.consumed. Это не признак «расходуемый товар» из
-    /// консоли разработчика. Поле собирается в рантайме в InitPayments
-    /// (Assets/PluginYourGames/Modules/Payments/Scripts/Editor/CopyCode/Payments_js.js):
-    /// площадка отдаёт getCatalog() и getPurchases(), и для каждого товара
-    /// каталога ставится consumed = true, а если в getPurchases() нашлась
-    /// покупка с этим productID — consumed = false.
+    /// Консумирование из BuyPayments убрано, отзыв флага тоже.
     ///
+    /// ПРО Purchase.consumed. Это не признак «расходуемый товар» из консоли.
+    /// Поле собирается в рантайме в InitPayments (Payments_js.js):
+    /// consumed = true для каждого товара каталога, и сбрасывается в false,
+    /// только если getPurchases() вернул покупку с этим productID.
     /// То есть consumed == false означает «игрок это КУПИЛ».
-    /// Значение consumed в SettingsYG2.asset влияет только на симуляцию
+    /// Значение consumed в SettingsYG2.asset действует только на симуляцию
     /// в редакторе: на площадке каталог приходит из консоли разработчика.
     /// </summary>
     [RequireComponent(typeof(Button))]
@@ -40,16 +37,11 @@ namespace CubeSmasher.UI
 
         private readonly List<Button> _subscribed = new List<Button>();
 
-        private Button _button;
-
-        private static bool _grantedThisSession;
-
         private void Awake()
         {
-            _button = GetComponent<Button>();
-
-            // Собираем свой Button и все вложенные: клик может достаться любому
-            // из них, а обработчик должен быть общий.
+            // Подписываемся на свой Button и на все вложенные: клик достаётся
+            // ближайшему обработчику вверх по иерархии, а внутри RemoveAdButton
+            // в сцене лежит лишний BtnGarage со своим Button.
             Button[] all = GetComponentsInChildren<Button>(true);
 
             for (int i = 0; i < all.Length; i++)
@@ -122,17 +114,19 @@ namespace CubeSmasher.UI
         }
 
         /// <summary>
-        /// Сверить локальный флаг с тем, что говорит площадка, и показать/скрыть кнопку.
+        /// Показать или скрыть кнопку по состоянию покупки.
         ///
-        /// Площадка — источник правды для нерасходуемого товара: getPurchases()
-        /// возвращает его при каждом запуске, на любом устройстве.
+        /// Источников два: флаг в сейве игрока и ответ площадки getPurchases().
+        /// Достаточно любого — покупка нерасходуемая, и настоящий владелец
+        /// должен получить отключение рекламы даже со стёртым кэшем.
+        /// Обратного действия (снять флаг) здесь нет намеренно.
         /// </summary>
         private void Refresh()
         {
             if (!YG2.isSDKEnabled) return;
 
-            bool owned = SafeIsOwned();        // площадка подтверждает покупку
-            bool removed = SafeAdsRemoved();   // флаг в сейве игрока
+            bool owned = SafeIsOwned();
+            bool removed = SafeAdsRemoved();
 
             Debug.Log("[RemoveAds] состояние: sdk=" + YG2.isSDKEnabled +
                       ", owned=" + owned +
@@ -141,24 +135,13 @@ namespace CubeSmasher.UI
 
             if (owned && !removed)
             {
-                // Куплено, а флаг потерян (новое устройство, стёртый сейв) — восстанавливаем
+                // Куплено, а флаг потерян (другое устройство, очищенный кэш).
                 Debug.Log("[RemoveAds] площадка подтвердила покупку — включаю отключение рекламы");
                 GrantAdsRemoval();
                 removed = true;
             }
-            else if (!owned && removed && !_grantedThisSession && PlatformConfirmsNotOwned())
-            {
-                // Обратная ситуация: флаг стоит, а покупки нет. Так бывает после
-                // ошибочной выдачи в старых сборках. Площадка ЯВНО ответила, что
-                // товар не куплен (consumed == true при непустом каталоге),
-                // поэтому флаг снимаем — иначе кнопка исчезает навсегда.
-                Debug.LogWarning("[RemoveAds] флаг isAdsRemoved стоял без покупки — снимаю");
-                ClearAdsFlag();
-                removed = false;
-            }
 
-            // Кнопка нужна, пока реклама НЕ отключена. removed == true значит
-            // «реклама убрана» — тогда кнопку и прячем.
+            // Кнопка нужна, пока реклама НЕ отключена.
             gameObject.SetActive(!removed);
         }
 
@@ -166,25 +149,6 @@ namespace CubeSmasher.UI
         {
             try { return YG2.purchases != null ? YG2.purchases.Length : -1; }
             catch { return -1; }
-        }
-
-        /// <summary>Площадка вернула каталог и явно сказала, что товар не куплен.</summary>
-        private static bool PlatformConfirmsNotOwned()
-        {
-            try
-            {
-                if (YG2.purchases == null || YG2.purchases.Length == 0) return false;
-
-                var purchase = YG2.PurchaseByID(ProductId);
-                if (purchase == null) return false;
-
-                // true = в getPurchases() записи нет, то есть не куплено
-                return purchase.consumed;
-            }
-            catch
-            {
-                return false;
-            }
         }
 
         private bool SafeAdsRemoved()
@@ -208,8 +172,6 @@ namespace CubeSmasher.UI
 
         private static void GrantAdsRemoval()
         {
-            _grantedThisSession = true;
-
             try
             {
                 YG2.saves.isAdsRemoved = true;
@@ -218,19 +180,6 @@ namespace CubeSmasher.UI
             catch (System.Exception e)
             {
                 Debug.LogError("[RemoveAds] не удалось сохранить статус: " + e);
-            }
-        }
-
-        private static void ClearAdsFlag()
-        {
-            try
-            {
-                YG2.saves.isAdsRemoved = false;
-                YG2.SaveProgress();
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("[RemoveAds] не удалось сбросить статус: " + e);
             }
         }
 
