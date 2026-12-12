@@ -78,12 +78,22 @@ function InitPayments(sendback) {
     });
 }
 
+// ВАЖНО: здесь НЕ вызывается ConsumePurchase. Изначально плагин консумировал
+// любую покупку сразу после оплаты, и нерасходуемый товар (снятие рекламы,
+// скины) уничтожался на площадке навсегда: getPurchases() после перезапуска
+// возвращал пусто, игра считала товар некупленным и показывала кнопку снова.
+// Для расходуемых товаров консумирование вызывается явно из C#:
+// YG2.ConsumePurchaseByID(id) или YG2.ConsumePurchases().
+//
+// Если в игре появятся расходуемые товары (монеты, жизни), их выдачу надо
+// сопровождать явным consume, иначе у игрока накопятся непроведённые платежи
+// и модерация по пункту 1.13.1 не пройдёт.
 function BuyPayments(id) {
     try {
         if (payments != null) {
             payments.purchase(id).then(() => {
                 LogStyledMessage('Purchase Success');
-                ConsumePurchase(id, true);
+                YG2Instance('OnPurchaseSuccess', id);
                 FocusGame();
             }).catch(e => {
                 console.error('Purchase Failed', e.message);
