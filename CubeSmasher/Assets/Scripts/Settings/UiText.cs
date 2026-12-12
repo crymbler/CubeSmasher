@@ -72,6 +72,7 @@ public static class UiText
             { "car.hypercar.desc", ("Гиперкар с огромным двигателем", "A hypercar with a huge engine", "Dev motorlu hiperkar") },
             { "car.monster", ("Монстр-трак", "Monster truck", "Canavar kamyon") },
             { "car.monster.desc", ("Монстр-трак, который давит всё", "A monster truck that crushes everything", "Her şeyi ezen canavar kamyon") },
+            { "shop.balance",      ("Баланс: {0}", "Balance: {0}", "Bakiye: {0}") },
         };
 
     /// <summary>

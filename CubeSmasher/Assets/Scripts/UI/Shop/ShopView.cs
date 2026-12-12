@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 /// <summary>
 /// Отображение магазина. Не знает о моделях: получает готовые строки через IShopView
@@ -28,17 +29,29 @@ public class ShopView : MonoBehaviour, IShopView
 
     private readonly Dictionary<string, UpgradeItemView> _items = new Dictionary<string, UpgradeItemView>();
 
+    [Header("Баланс игрока")]
+    [Tooltip("Текст баланса в шапке окна. Пусто - объект создаётся сам, шрифт копируется у заголовка.")]
+    [SerializeField] private TextMeshProUGUI _balanceText;
+
+    // Последнее известное значение баланса: по нему карточка считает,
+    // сколько не хватает до покупки.
+    private double _balance;
+
     private void Awake()
     {
         if (_closeButton != null)
         {
             _closeButton.onClick.AddListener(Close);
         }
+
+        EnsureBalanceLabel();
     }
 
     public void Open()
     {
         gameObject.SetActive(true);
+        EnsureBalanceLabel();
+        ApplyBalance();
         SetHidden(true);
         OnOpened?.Invoke();
     }
@@ -95,6 +108,78 @@ public class ShopView : MonoBehaviour, IShopView
         }
 
         _items.Remove(id);
+    }
+
+    /// <summary>
+    /// Баланс в шапке магазина. Вызывается претентером при каждом обновлении
+    /// списка и при каждом изменении баланса.
+    /// </summary>
+    public void SetBalance(double balance)
+    {
+        _balance = balance;
+        ApplyBalance();
+    }
+
+    private void ApplyBalance()
+    {
+        EnsureBalanceLabel();
+        if (_balanceText == null) return;
+
+        _balanceText.text = UiText.Get("shop.balance", NumberFormat.Short(_balance));
+    }
+
+    /// <summary>
+    /// Создать текст баланса, если он не назначен в инспекторе.
+    ///
+    /// Почему в рантайме, а не в префабе: правка YAML префаба руками ломает
+    /// ссылки, а поле _balanceText позволяет потом перенести объект в префаб
+    /// и назначить в инспекторе - тогда создание не выполнится.
+    ///
+    /// Геометрия подобрана под ShopWindow из "my hud": Header занимает верхние
+    /// 92 px, Content начинается примерно с 112 px, между ними и стоит строка.
+    /// </summary>
+    private void EnsureBalanceLabel()
+    {
+        if (_balanceText != null) return;
+
+        TextMeshProUGUI sample = null;
+        TextMeshProUGUI[] texts = GetComponentsInChildren<TextMeshProUGUI>(true);
+
+        for (int i = 0; i < texts.Length; i++)
+        {
+            if (texts[i] != null && !string.IsNullOrEmpty(texts[i].text))
+            {
+                sample = texts[i];
+                break;
+            }
+        }
+
+        var go = new GameObject("BalanceLabel", typeof(RectTransform));
+        go.transform.SetParent(transform, false);
+
+        _balanceText = go.AddComponent<TextMeshProUGUI>();
+        _balanceText.raycastTarget = false;
+        _balanceText.enableWordWrapping = false;
+        _balanceText.fontSize = 26f;
+        _balanceText.alignment = TextAlignmentOptions.Left;
+        _balanceText.color = new Color(1f, 1f, 1f, 0.85f);
+
+        // Шрифт берём у существующего текста окна: у TMP по умолчанию может не
+        // быть кириллицы в наборе глифов.
+        if (sample != null)
+        {
+            _balanceText.font = sample.font;
+            _balanceText.fontSharedMaterial = sample.fontSharedMaterial;
+        }
+
+        var rect = (RectTransform)go.transform;
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 0.5f);
+        rect.anchoredPosition = new Vector2(28f, -70f);
+        rect.sizeDelta = new Vector2(460f, 34f);
+
+        Debug.Log("[Shop] текст баланса создан автоматически");
     }
 
     private UpgradeItemView GetOrCreateItem(string id)

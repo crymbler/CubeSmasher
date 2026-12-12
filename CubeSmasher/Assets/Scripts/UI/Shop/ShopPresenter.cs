@@ -86,6 +86,10 @@ public class ShopPresenter : IDisposable
     {
         if (_configs == null) return;
 
+        // Баланс обновляем до карточек: карточка решает, показать ли
+        // «не хватает N», по тому же числу, что видит игрок.
+        _view.SetBalance(_wallet.Balance);
+
         // Сортируем копию: порядок нужен для отображения, сам список не трогаем
         var ordered = new List<UpgradeConfig>(_configs);
         ordered.Sort(new ConfigOrder());

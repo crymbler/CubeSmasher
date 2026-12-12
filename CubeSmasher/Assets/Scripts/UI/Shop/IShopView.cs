@@ -34,4 +34,10 @@ public interface IShopView
 
     /// <summary>Убрать карточку из списка: апгрейд прокачан до максимума.</summary>
     void Hide(string id);
+
+    /// <summary>
+    /// Показать баланс игрока в шапке магазина. HUD на время магазина скрыт
+    /// (ShopView.SetHidden -> HudVisibility), поэтому сумму игрок видит здесь.
+    /// </summary>
+    void SetBalance(double balance);
 }
