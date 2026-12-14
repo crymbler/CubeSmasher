@@ -41,7 +41,7 @@ MonoBehaviour:
       UnlockStage: 0
       IsDefault: 0
       ForCoins: 1
-      SoftPrice: 100000
+      SoftPrice: 40000
       PurchaseId: 
       IsPremium: 0
     - Id: model_0
@@ -57,10 +57,10 @@ MonoBehaviour:
       Name: "\u041A\u0440\u0430\u0441\u0438\u0432\u044B\u0439 \u043C\u043E\u043B\u043E\u0442"
       ModelPrefab: {fileID: 5626830250503183762, guid: 0f48c446d54686d408a27cd88848bf81, type: 3}
       Material: {fileID: 0}
-      UnlockStage: 10
+      UnlockStage: 0
       IsDefault: 0
       ForCoins: 1
-      SoftPrice: 10000000
+      SoftPrice: 400000
       PurchaseId: 
       IsPremium: 0
     - Id: model_1
@@ -94,6 +94,44 @@ MonoBehaviour:
       m_LocalVariables: []
     Title: 
     Items:
+    - Id: dish_2
+      LocalizedName:
+        m_TableReference:
+          m_TableCollectionName: UI
+        m_TableEntryReference:
+          m_KeyId: 0
+          m_Key: dish.default
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      Name: "\u041F\u0440\u043E\u0441\u0442\u043E\u0435"
+      ModelPrefab: {fileID: 2122227916383651965, guid: e8696b347847eb44b944be33ce3c5084, type: 3}
+      Material: {fileID: 0}
+      UnlockStage: 0
+      IsDefault: 0
+      ForCoins: 1
+      SoftPrice: 80000
+      PurchaseId: 
+      IsPremium: 0
+    - Id: dish_3
+      LocalizedName:
+        m_TableReference:
+          m_TableCollectionName: UI
+        m_TableEntryReference:
+          m_KeyId: 0
+          m_Key: dish.mid
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      Name: "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0435"
+      ModelPrefab: {fileID: 2122227916383651965, guid: a34b320880b308841bb60a48c915496f, type: 3}
+      Material: {fileID: 0}
+      UnlockStage: 0
+      IsDefault: 0
+      ForCoins: 1
+      SoftPrice: 800000
+      PurchaseId: 
+      IsPremium: 0
     - Id: dish_1
       LocalizedName:
         m_TableReference:
@@ -113,44 +151,6 @@ MonoBehaviour:
       SoftPrice: 10
       PurchaseId: premiumDish
       IsPremium: 1
-    - Id: dish_2
-      LocalizedName:
-        m_TableReference:
-          m_TableCollectionName: UI
-        m_TableEntryReference:
-          m_KeyId: 0
-          m_Key: dish.default
-        m_FallbackState: 0
-        m_WaitForCompletion: 0
-        m_LocalVariables: []
-      Name: "\u041F\u0440\u043E\u0441\u0442\u043E\u0435"
-      ModelPrefab: {fileID: 2122227916383651965, guid: a34b320880b308841bb60a48c915496f, type: 3}
-      Material: {fileID: 0}
-      UnlockStage: 20
-      IsDefault: 0
-      ForCoins: 1
-      SoftPrice: 1000000
-      PurchaseId: 
-      IsPremium: 0
-    - Id: dish_3
-      LocalizedName:
-        m_TableReference:
-          m_TableCollectionName: UI
-        m_TableEntryReference:
-          m_KeyId: 0
-          m_Key: dish.mid
-        m_FallbackState: 0
-        m_WaitForCompletion: 0
-        m_LocalVariables: []
-      Name: "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0435"
-      ModelPrefab: {fileID: 2122227916383651965, guid: afa0454c260746f469fc9ce64ae41065, type: 3}
-      Material: {fileID: 0}
-      UnlockStage: 0
-      IsDefault: 0
-      ForCoins: 0
-      SoftPrice: 0
-      PurchaseId: 
-      IsPremium: 0
   PaymentsEnabled: 1
   YanRechargePurchaseId: 
   references:

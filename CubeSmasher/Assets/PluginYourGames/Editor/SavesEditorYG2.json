@@ -1,38 +1,40 @@
 {
-    "idSave": 2964,
-    "lastSaveTime": 1796381736,
+    "idSave": 3123,
+    "lastSaveTime": 1797209765,
     "bestScore": 0,
-    "isAdsRemoved": false,
+    "isAdsRemoved": true,
     "pendingOfflineReward": 0.0,
-    "level": 8,
-    "stageDetails": 157,
+    "level": 12,
+    "stageDetails": 197,
     "hasPendingLocalSave": true,
-    "lastGarageCarIndex": 4,
+    "lastGarageCarIndex": 5,
     "openedGarageCars": [
         0,
         1,
         2,
         3,
-        4
+        4,
+        5
     ],
     "garageOpenMigrated": true,
     "upgradeLevelMigrated": true,
-    "balance": 110863.8375182935,
+    "balance": 15225.2702745076,
     "clickPerSecond": 1.0,
     "tapPower": 1.0,
     "soundVolume": 0.5,
-    "musicVolume": 0.0,
+    "musicVolume": 0.5,
     "ownedCosmetics": [
+        "dish/dish_1",
         "hammer/model_1"
     ],
-    "equippedHammer": "",
-    "equippedDish": "",
+    "equippedHammer": "model_1",
+    "equippedDish": "dish_1",
     "upgrades": [
         {
             "id": "AttackSpeed_2",
-            "level": 0,
-            "price": 150.0,
-            "value": 0.0,
+            "level": 5,
+            "price": 1.7976931348623157e308,
+            "value": 0.29999998211860659,
             "isLocked": false
         },
         {
@@ -128,9 +130,9 @@
         },
         {
             "id": "HammerDamage_6",
-            "level": 0,
-            "price": 8000.0,
-            "value": 0.0,
+            "level": 2,
+            "price": 13107.199668884277,
+            "value": 48.0,
             "isLocked": false
         },
         {
@@ -191,9 +193,9 @@
         },
         {
             "id": "RespawnDelay_2",
-            "level": 0,
-            "price": 300.0,
-            "value": 0.0,
+            "level": 4,
+            "price": 1.7976931348623157e308,
+            "value": -0.6000000238418579,
             "isLocked": false
         },
         {
@@ -205,9 +207,9 @@
         },
         {
             "id": "SpawnParts_3",
-            "level": 0,
-            "price": 600.0,
-            "value": 0.0,
+            "level": 1,
+            "price": 1.7976931348623157e308,
+            "value": 1.0,
             "isLocked": false
         },
         {
