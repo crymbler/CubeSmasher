@@ -159,7 +159,7 @@ namespace CubeSmasher.UI.Skins
             else
             {
                 SetColumn(premiumColumn, 0f, _premiumShare, -half);
-                SetColumn(coinColumn, _premiumShare, 0f, half);
+                SetColumn(coinColumn, _premiumShare, 1f, half);
             }
 
             var created = new List<CosmeticSlotView>();

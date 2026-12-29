@@ -75,6 +75,9 @@ public class HammerCaster : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f || CubeSmasher.UI.PointerCursorOverUI.IsPointerOverUI())
+            return;
+
         _cast.Move();
 
         if (Input.GetMouseButtonDown(0) && !_cast.IsSwinging)

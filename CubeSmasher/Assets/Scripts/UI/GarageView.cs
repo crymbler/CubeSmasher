@@ -351,7 +351,7 @@ public class GarageView : MonoBehaviour, IGarageView
 
         if (_selectButtonRoot != null) _selectButtonRoot.SetActive(opened);
         if (_selectButton != null) _selectButton.interactable = !isSelected;
-        if (_selectButtonText != null && opened) _selectButtonText.text = UiText.Get("gar.select");
+        if (_selectButtonText != null && opened) _selectButtonText.text = UiText.Get(isSelected ? "gar.selected" : "gar.select");
 
         // Модель видна у доступной и открытой, у закрытой её нет
         ReplaceModel(opened || available ? modelPrefab : null);

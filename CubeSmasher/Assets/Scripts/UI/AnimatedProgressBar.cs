@@ -39,8 +39,8 @@ public class AnimatedProgressBar : MonoBehaviour
 
     [Header("Анимация")]
     [SerializeField, Min(0.01f)] private float _fillDuration = 0.45f;
-    [Tooltip("Насколько бар увеличивается в пике наполнения (0.06 = на 6%)")]
-    [SerializeField, Range(0f, 0.3f)] private float _punchScale = 0.06f;
+    [Tooltip("Насколько бар увеличивается в пике наполнения (0.025 = на 2.5%)")]
+    [SerializeField, Range(0f, 0.3f)] private float _punchScale = 0.025f;
     [Tooltip("Насколько светлеет заливка в пике (0..1, доля смешивания с белым)")]
     [SerializeField, Range(0f, 1f)] private float _flashStrength = 0.45f;
 

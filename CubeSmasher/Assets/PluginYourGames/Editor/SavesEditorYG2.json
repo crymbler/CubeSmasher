@@ -1,31 +1,36 @@
 {
-    "idSave": 3123,
-    "lastSaveTime": 1797209765,
+    "idSave": 3340,
+    "lastSaveTime": 1798542316,
     "bestScore": 0,
     "isAdsRemoved": true,
     "pendingOfflineReward": 0.0,
-    "level": 12,
-    "stageDetails": 197,
+    "level": 17,
+    "stageDetails": 17,
     "hasPendingLocalSave": true,
-    "lastGarageCarIndex": 5,
+    "lastGarageCarIndex": 6,
     "openedGarageCars": [
         0,
         1,
         2,
         3,
         4,
-        5
+        5,
+        6
     ],
     "garageOpenMigrated": true,
     "upgradeLevelMigrated": true,
-    "balance": 15225.2702745076,
+    "balance": 198216164.7821059,
     "clickPerSecond": 1.0,
     "tapPower": 1.0,
-    "soundVolume": 0.5,
-    "musicVolume": 0.5,
+    "soundVolume": 0.05676710605621338,
+    "musicVolume": 0.18128736317157746,
     "ownedCosmetics": [
         "dish/dish_1",
-        "hammer/model_1"
+        "hammer/model_1",
+        "dish/dish_2",
+        "dish/dish_3",
+        "hammer/model_17",
+        "hammer/model_0"
     ],
     "equippedHammer": "model_1",
     "equippedDish": "dish_1",
@@ -39,9 +44,9 @@
         },
         {
             "id": "AttackSpeed_9",
-            "level": 0,
-            "price": 25000.0,
-            "value": 0.0,
+            "level": 2,
+            "price": 42249.995470047,
+            "value": 0.11999999731779099,
             "isLocked": false
         },
         {
@@ -67,9 +72,9 @@
         },
         {
             "id": "CritChance_8",
-            "level": 0,
-            "price": 20000.0,
-            "value": 0.0,
+            "level": 3,
+            "price": 43939.995765686035,
+            "value": 0.05999999865889549,
             "isLocked": false
         },
         {
@@ -95,9 +100,9 @@
         },
         {
             "id": "CritDamage_10",
-            "level": 0,
-            "price": 30000.0,
-            "value": 0.0,
+            "level": 1,
+            "price": 39600.00157356262,
+            "value": 0.02500000037252903,
             "isLocked": false
         },
         {
@@ -130,9 +135,9 @@
         },
         {
             "id": "HammerDamage_6",
-            "level": 2,
-            "price": 13107.199668884277,
-            "value": 48.0,
+            "level": 10,
+            "price": 1.7976931348623157e308,
+            "value": 240.0,
             "isLocked": false
         },
         {
@@ -165,9 +170,9 @@
         },
         {
             "id": "HammerRadius_7",
-            "level": 0,
-            "price": 12000.0,
-            "value": 0.0,
+            "level": 6,
+            "price": 1.7976931348623157e308,
+            "value": 0.35999998450279238,
             "isLocked": false
         },
         {
@@ -200,9 +205,9 @@
         },
         {
             "id": "RespawnDelay_11",
-            "level": 0,
-            "price": 50000.0,
-            "value": 0.0,
+            "level": 4,
+            "price": 1.7976931348623157e308,
+            "value": -0.6000000238418579,
             "isLocked": false
         },
         {

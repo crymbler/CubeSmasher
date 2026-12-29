@@ -77,8 +77,15 @@ public class UpgradeConfig : ScriptableObject
         float from = otherContribution + CalculateValue(currentLevel);
         float to   = otherContribution + CalculateValue(currentLevel + 1);
 
-        string fmt  = "F" + Mathf.Clamp(Decimals, 0, 3);
         string stat = string.IsNullOrEmpty(StatNameKey) ? string.Empty : UiText.Get(StatNameKey) + " ";
+
+        if (Stat == StatType.CritChance || Stat == StatType.BigPartsChance)
+        {
+            string pct = UiText.Get("unit.percent");
+            return stat + (from * 100f).ToString("0.#") + pct + " \u2192 " + (to * 100f).ToString("0.#") + pct;
+        }
+
+        string fmt  = "F" + Mathf.Clamp(Decimals, 0, 3);
         string unit = string.IsNullOrEmpty(UnitKey) ? string.Empty : " " + UiText.Get(UnitKey);
 
         return stat + from.ToString(fmt) + unit + " \u2192 " + to.ToString(fmt) + unit;

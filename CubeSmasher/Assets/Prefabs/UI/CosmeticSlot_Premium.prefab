@@ -284,16 +284,16 @@ MonoBehaviour:
   _coinAccent: {r: 0.6117647, g: 1, b: 0.23921569, a: 1}
   _premiumBackground: {r: 0.47522283, g: 0.1473905, b: 0.4792453, a: 1}
   _premiumAccent: {r: 1, g: 0.82380366, b: 0, a: 1}
-  _ownedBackground: {r: 0.101960786, g: 0.14117648, b: 0.21960784, a: 1}
+  _ownedBackground: {r: 0.4745098, g: 0.14901961, b: 0.47843137, a: 1}
   _ownedAccent: {r: 0.48235294, g: 0.56078434, b: 0.8784314, a: 1}
-  _equippedBackground: {r: 1, g: 0.3019608, b: 1, a: 1}
+  _equippedBackground: {r: 0.18039216, g: 0.12156863, b: 0.3019608, a: 1}
   _equippedAccent: {r: 0.56078434, g: 0.65882355, b: 0.9098039, a: 1}
   _lockedBackground: {r: 0.101960786, g: 0.14117648, b: 0.21960784, a: 1}
   _lockedAccent: {r: 0.5411765, g: 0.5764706, b: 0.72156864, a: 1}
   _nameColor: {r: 1, g: 1, b: 1, a: 1}
   _priceColor: {r: 1, g: 1, b: 1, a: 1}
   _stateColor: {r: 1, g: 0.8235295, b: 0, a: 1}
-  _stateColorEquipped: {r: 0.10196079, g: 0.14117648, b: 0.21960786, a: 1}
+  _stateColorEquipped: {r: 1, g: 0.8235294, b: 0, a: 1}
   _clickVolume: 0.8
 --- !u!1 &2917897196366859496
 GameObject:

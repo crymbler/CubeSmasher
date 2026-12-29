@@ -96,9 +96,11 @@ namespace CubeSmasher.Infrastructure.Initializers
 
                 Action<int> refreshIncome = _ => topHudPresenter.UpdateIncome(income.CurrentIncomePerSecond);
 
-                // Сменили машину для игры -> доход в HUD меняется
+                // Открыли или сменили машину -> доход в HUD обновляется сразу
                 if (subs != null && services.TryGet(out IGarageService incomeGarage))
                 {
+                    subs.Track(() => incomeGarage.CarOpened += refreshIncome,
+                               () => incomeGarage.CarOpened -= refreshIncome);
                     subs.Track(() => incomeGarage.SelectionChanged += refreshIncome,
                                () => incomeGarage.SelectionChanged -= refreshIncome);
                 }

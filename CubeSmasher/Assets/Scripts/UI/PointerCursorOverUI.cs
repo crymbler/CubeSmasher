@@ -44,7 +44,7 @@ namespace CubeSmasher.UI
                 Cursor.lockState = CursorLockMode.None;
         }
 
-        private static bool IsPointerOverUI()
+        public static bool IsPointerOverUI()
         {
             EventSystem es = EventSystem.current;
             if (es == null) return false;

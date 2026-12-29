@@ -11,7 +11,7 @@ public class OfflineEarningsService
 {
     /// <summary>Больше 4 часов отсутствия не учитываем. Решение владельца проекта (PLAN_V2, T18).</summary>
     private const long MaxOfflineSeconds = 14400;
-    private const double OfflineIncomeFactor = 0.1;
+    private const double OfflineIncomeFactor = 0.5;
 
     private readonly IPassiveIncomeService _passiveIncome;
 

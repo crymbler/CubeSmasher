@@ -44,13 +44,16 @@ public class PassiveIncome : IPassiveIncomeService
 
         if (_config == null || _config.GarageCars == null || _config.GarageCars.Length == 0) return;
 
-        int selected = _garage != null ? _garage.SelectedIndex : 0;
-        if (selected < 0 || selected >= _config.GarageCars.Length) return;
+        double total = 0;
+        for (int i = 0; i < _config.GarageCars.Length; i++)
+        {
+            bool opened = _garage != null
+                ? _garage.IsOpened(i)
+                : currentStage >= _config.GarageCars[i].UnlockStage;
 
-        bool opened = _garage != null
-            ? _garage.IsOpened(selected)
-            : currentStage >= _config.GarageCars[selected].UnlockStage;
+            if (opened) total += _config.GarageCars[i].IncomePerSecond;
+        }
 
-        if (opened) CurrentIncomePerSecond = _config.GarageCars[selected].IncomePerSecond;
+        CurrentIncomePerSecond = total;
     }
 }

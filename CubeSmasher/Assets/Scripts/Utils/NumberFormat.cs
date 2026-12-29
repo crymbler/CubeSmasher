@@ -29,7 +29,7 @@ public static class NumberFormat
     private static string Mantissa(double value)
     {
         double abs = Math.Abs(value);
-        string pattern = abs >= 100d ? "0" : abs >= 10d ? "0.0" : "0.00";
+        string pattern = abs >= 100d ? "0" : abs >= 10d ? "0.#" : "0.##";
         return value.ToString(pattern, CultureInfo.InvariantCulture);
     }
 }
